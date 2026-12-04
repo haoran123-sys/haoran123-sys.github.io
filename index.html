@@ -4,8 +4,8 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <meta name="theme-color" content="#ffffff">
-<title>浩然老师术数排盘</title>
-<meta name="description" content="浩然老师术数排盘：八字、六爻、奇门、大六壬，一处进入，各自成盘。">
+<title>浩然周易排盘软件</title>
+<meta name="description" content="浩然周易排盘软件：八字、六爻、奇门、大六壬，一处进入，各自成盘。">
 <style>
 *{box-sizing:border-box}
 html,body{margin:0;padding:0;background:#fff;color:#1b1a18;overflow-x:hidden;
@@ -60,7 +60,7 @@ iframe{width:100%;border:0;display:block;background:#fff}
 
   <div class="rule"></div><div class="rule two"></div>
   <div class="brand">浩然老师</div>
-  <h1>术数排盘</h1>
+  <h1>周易排盘</h1>
   <p class="sub">八字 · 六爻 · 奇门 · 六壬</p>
 
   <nav id="nav">
@@ -80,6 +80,7 @@ iframe{width:100%;border:0;display:block;background:#fff}
   var PATH={bazi:"/bazi/",liuyao:"/liuyao/",qimen:"/qimen/",liuren:"/liuren/"};
   var pane={},frame={},loaded={},timer=null;
 
+  // 单站修正：子站原本按整页设计，嵌进来要收掉这层外扩
   var FIX=".disk{width:100%!important;margin-left:0!important}"+
           "html,body{overflow-x:hidden!important}";
 
@@ -156,6 +157,7 @@ iframe{width:100%;border:0;display:block;background:#fff}
     if(b)show(b.dataset.k);
   });
 
+  // 内容变化时重算（子站排盘后高度会变）
   timer=setInterval(function(){
     KEYS.forEach(function(k){
       if(pane[k].classList.contains("on"))fit(k);
