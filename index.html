@@ -1,0 +1,177 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#ffffff">
+<title>浩然五术排盘</title>
+<meta name="description" content="浩然五术排盘总入口：八字、六爻、奇门、大六壬、玄空飞星，一处进入，各自成盘。">
+<style>
+*{box-sizing:border-box}
+html,body{margin:0;padding:0;background:#fff;color:#1b1a18;overflow-x:hidden;
+  font-family:"Songti SC","STSong","SimSun","Noto Serif SC",serif;
+  -webkit-font-smoothing:antialiased;-webkit-text-size-adjust:100%}
+.wrap{max-width:880px;margin:0 auto;padding:0 16px 40px}
+
+/* 页头 */
+.rule{height:1px;background:#ded3ce;margin:26px auto 0;max-width:720px}
+.rule.two{margin-top:3px;max-width:520px}
+.brand{text-align:center;margin:20px 0 0;color:#9c3232;font-size:21px;letter-spacing:.36em;text-indent:.36em}
+h1{text-align:center;margin:4px 0 0;font-size:46px;font-weight:400;letter-spacing:.3em;text-indent:.3em;line-height:1.16}
+.sub{text-align:center;margin:10px 0 0;font-size:13px;color:#7b746d;letter-spacing:.28em;text-indent:.28em}
+
+/* 导航 */
+nav{display:flex;justify-content:center;flex-wrap:wrap;gap:10px;
+  margin:22px 0 0;padding:14px 2px;border-top:1px solid #ded3ce;border-bottom:1px solid #ded3ce}
+nav button{font-family:inherit;font-size:20px;letter-spacing:.16em;text-indent:.16em;line-height:1.3;
+  color:#9c3232;background:#fff;border:1px solid #dccfc8;padding:9px 22px;cursor:pointer;
+  transition:background .18s,color .18s,border-color .18s;appearance:none;-webkit-appearance:none}
+nav button:hover{border-color:#9c3232;background:#fbf5f3}
+nav button.on{background:#9c3232;border-color:#9c3232;color:#fff}
+
+/* 内容区 */
+.stage{position:relative;margin-top:2px}
+.pane{display:none}
+.pane.on{display:block}
+iframe{width:100%;border:0;display:block;background:#fff}
+
+/* 载入态 */
+.loading{display:flex;align-items:center;justify-content:center;gap:8px;
+  padding:80px 0;color:#a9a29b;font-size:14px;letter-spacing:.24em;text-indent:.24em}
+.dot{width:5px;height:5px;border-radius:50%;background:#c9beb7;animation:bl 1.2s infinite}
+.dot:nth-child(2){animation-delay:.2s}
+.dot:nth-child(3){animation-delay:.4s}
+@keyframes bl{0%,80%,100%{opacity:.25}40%{opacity:1}}
+
+@media (max-width:680px){
+  .wrap{padding:0 0 28px}
+  .rule{margin-top:18px;max-width:96%}
+  .rule.two{max-width:64%}
+  .brand{font-size:17px;margin-top:14px}
+  h1{font-size:31px;letter-spacing:.2em;text-indent:.2em}
+  .sub{font-size:11px;letter-spacing:.14em;text-indent:.14em;margin-top:7px}
+  nav{gap:7px;margin-top:14px;padding:10px 4px}
+  nav button{font-size:15.5px;padding:8px 11px;letter-spacing:.04em;text-indent:.04em}
+}
+</style>
+</head>
+<body>
+<div class="wrap">
+
+  <div class="rule"></div><div class="rule two"></div>
+  <div class="brand">浩然</div>
+  <h1>五术排盘</h1>
+  <p class="sub">八字 · 六爻 · 奇门 · 六壬 · 玄空</p>
+
+  <nav id="nav">
+    <button type="button" data-k="bazi" class="on">八字</button>
+    <button type="button" data-k="liuyao">六爻</button>
+    <button type="button" data-k="qimen">奇门</button>
+    <button type="button" data-k="liuren">大六壬</button>
+    <button type="button" data-k="xuankong">玄空</button>
+  </nav>
+
+  <div class="stage" id="stage"></div>
+
+</div>
+
+<script>
+(function(){
+  var KEYS=["bazi","liuyao","qimen","liuren","xuankong"];
+  var PATH={bazi:"/bazi/",liuyao:"/liuyao/",qimen:"/qimen/",liuren:"/liuren/",xuankong:"/xuankong/"};
+  var pane={},frame={},loaded={},timer=null;
+
+  // 单站修正：子站原本按整页设计，嵌进来要收掉这层外扩
+  var FIX=".disk{width:100%!important;margin-left:0!important}"+
+          "html,body{overflow-x:hidden!important}";
+
+  function build(k){
+    var p=document.createElement("div");
+    p.className="pane";p.dataset.k=k;
+    var ld=document.createElement("div");
+    ld.className="loading";
+    ld.innerHTML='<span>载入</span><span class="dot"></span><span class="dot"></span><span class="dot"></span>';
+    p.appendChild(ld);
+    document.getElementById("stage").appendChild(p);
+    pane[k]=p;
+  }
+  KEYS.forEach(build);
+
+  function load(k){
+    if(loaded[k])return;
+    loaded[k]=true;
+    var p=pane[k];
+    var f=document.createElement("iframe");
+    f.title=k;
+    f.setAttribute("scrolling","no");
+    f.src=PATH[k];
+    f.style.height="600px";
+    f.addEventListener("load",function(){
+      var l=p.querySelector(".loading");
+      if(l)l.remove();
+      fit(k);
+      try{
+        var d=f.contentDocument;
+        if(d&&!d.getElementById("unify-fix")){
+          var st=d.createElement("style");
+          st.id="unify-fix";st.textContent=FIX;
+          d.head.appendChild(st);
+        }
+      }catch(e){}
+      setTimeout(function(){fit(k);},400);
+      setTimeout(function(){fit(k);},1500);
+    });
+    p.appendChild(f);
+    frame[k]=f;
+  }
+
+  function fit(k){
+    var f=frame[k];
+    if(!f||!pane[k].classList.contains("on"))return;
+    try{
+      var d=f.contentDocument;
+      if(!d||!d.body)return;
+      var h=Math.max(d.body.scrollHeight,d.documentElement.scrollHeight,0);
+      if(h>200&&Math.abs(h-parseFloat(f.style.height||0))>2){
+        f.style.height=h+"px";
+      }
+    }catch(e){}
+  }
+
+  function show(k){
+    if(KEYS.indexOf(k)<0)k="bazi";
+    load(k);
+    KEYS.forEach(function(x){
+      pane[x].classList.toggle("on",x===k);
+      var b=document.querySelector('nav button[data-k="'+x+'"]');
+      if(b)b.classList.toggle("on",x===k);
+    });
+    fit(k);
+    setTimeout(function(){fit(k);},300);
+    setTimeout(function(){fit(k);},1200);
+    try{history.replaceState(null,"","#"+k);}catch(e){}
+    window.scrollTo(0,0);
+  }
+
+  document.getElementById("nav").addEventListener("click",function(e){
+    var b=e.target.closest("button");
+    if(b)show(b.dataset.k);
+  });
+
+  // 内容变化时重算（子站排盘后高度会变）
+  timer=setInterval(function(){
+    KEYS.forEach(function(k){
+      if(pane[k].classList.contains("on"))fit(k);
+    });
+  },800);
+  window.addEventListener("resize",function(){
+    KEYS.forEach(function(k){
+      if(pane[k].classList.contains("on"))fit(k);
+    });
+  });
+
+  show((location.hash||"").replace("#","")||"bazi");
+})();
+</script>
+</body>
+</html>
